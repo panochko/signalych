@@ -1,0 +1,75 @@
+{
+ "checked": "2026-11-28",
+ "note": "Снимок открытого сайта SkyNet. Цена после акции на просмотренных страницах не указана. Цены T-тарифов на разных страницах различаются: берём каталог /internet/tarify/. У T-400 и T-800 каталог отмечает скидку 50%, срок не указан.",
+ "tariffs": [
+  {
+   "id": "hochu100",
+   "name": "Хочу СкайНэт 100",
+   "speed": 100,
+   "price": 325,
+   "from": false,
+   "promo": true,
+   "deposit": 1300,
+   "until": "2026-11-30",
+   "url": "https://skynet.ru/internet/tarify/hochu-skynet-100/",
+   "extras": "интернет, ТВ и онлайн-кинотеатр"
+  },
+  {
+   "id": "hochu400",
+   "name": "Хочу СкайНэт 400",
+   "speed": 400,
+   "price": 575,
+   "from": false,
+   "promo": true,
+   "url": "https://skynet.ru/internet/tarify/",
+   "extras": "интернет, ТВ, онлайн-кинотеатр и внешний IP"
+  },
+  {
+   "id": "hochu1000",
+   "name": "Хочу СкайНэт 1000",
+   "speed": 1000,
+   "price": 540,
+   "from": false,
+   "promo": true,
+   "url": "https://skynet.ru/internet/tarify/",
+   "extras": "интернет, ТВ, онлайн-кинотеатр и внешний IP"
+  },
+  {
+   "id": "t100",
+   "name": "T-100",
+   "speed": 100,
+   "price": 700,
+   "from": true,
+   "promo": false,
+   "url": "https://skynet.ru/internet/tarify/",
+   "extras": "интернет и ТВ"
+  },
+  {
+   "id": "t400",
+   "name": "T-400",
+   "speed": 400,
+   "price": 850,
+   "from": true,
+   "promo": false,
+   "url": "https://skynet.ru/internet/tarify/",
+   "extras": "интернет, ТВ и внешний IP"
+  },
+  {
+   "id": "t800",
+   "name": "T-800",
+   "speed": 800,
+   "price": 1000,
+   "from": true,
+   "promo": false,
+   "url": "https://skynet.ru/internet/tarify/",
+   "extras": "интернет, ТВ и внешний IP"
+  }
+ ],
+ "router": {
+  "name": "Cudy WR3000",
+  "price": 3500,
+  "lan": 1000,
+  "wifi": 6,
+  "url": "https://skynet.ru/internet/oborudovanie/"
+ }
+}

@@ -1,0 +1,79 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сигналыч</title>
+<style>
+:root{--bg:#0e1630;--card:#fff;--ink:#16203a;--a:#2f6bff;--g:#2e9e6b;--m:#6b7596}
+*{box-sizing:border-box}body{margin:0;font:18px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{display:grid;grid-template-columns:300px 1fr 300px;gap:16px;max-width:1280px;margin:auto;padding:16px;height:100vh}
+section,aside{background:var(--card);border-radius:18px;padding:18px;min-height:0}
+section{display:flex;flex-direction:column}h1{margin:0;font-size:26px}small,.m{color:var(--m);font-size:14px}
+#chat{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px 0}
+.b{padding:10px 14px;border-radius:14px;max-width:85%}.agent{background:#eef2ff}.client{background:var(--a);color:#fff;align-self:flex-end}
+.row{display:flex;gap:8px}input[type=text]{flex:1;min-width:0;font:inherit;padding:10px;border:1px solid #ccd3e8;border-radius:10px}
+button,select{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--a);color:#fff;cursor:pointer}
+select{background:#eef2ff;color:var(--ink);width:100%}#mic.on{background:#e5484d}
+.tag{display:inline-block;background:var(--g);color:#fff;border-radius:99px;padding:3px 12px;font-size:15px}
+dl{margin:8px 0}dt{color:var(--m);font-size:13px;margin-top:8px}dd{margin:0}
+svg{display:block;margin:8px auto}.talk .mouth{animation:t .3s infinite alternate}@keyframes t{to{ry:9}}
+@media(max-width:900px){main{grid-template-columns:1fr;height:auto}#chat{max-height:60vh}}
+</style>
+<main>
+<aside id="side">
+ <h1>Сигналыч</h1><small>маскот, который говорит на вашем языке</small>
+ <svg width="190" height="200" viewBox="0 0 190 200" aria-label="Маскот Сигналыч">
+  <path d="M95 62V30" stroke="#16203a" stroke-width="6"/><circle cx="95" cy="26" r="9" fill="#27c28a"/>
+  <path d="M70 26q-8-14 4-22M120 26q8-14-4-22" fill="none" stroke="#27c28a" stroke-width="5" stroke-linecap="round"/>
+  <rect x="30" y="60" width="130" height="110" rx="44" fill="#2f6bff"/>
+  <circle cx="72" cy="105" r="14" fill="#fff"/><circle cx="118" cy="105" r="14" fill="#fff"/>
+  <circle cx="75" cy="107" r="6" fill="#16203a"/><circle cx="115" cy="107" r="6" fill="#16203a"/>
+  <ellipse class="mouth" cx="95" cy="141" rx="18" ry="4" fill="#fff"/>
+  <path d="M65 170v18M125 170v18" stroke="#16203a" stroke-width="9" stroke-linecap="round"/>
+ </svg>
+ <p>Собеседник: <span class="tag" id="tag">пока не знаю</span></p>
+ <select id="group" aria-label="Возрастная группа"><option value="">Группа: из разговора</option>
+  <option value="teen">подросток</option><option value="adult">взрослый</option><option value="senior">пенсионер</option></select>
+ <p><label><input type="checkbox" id="speak" checked> отвечать голосом</label></p>
+ <p class="m">Адреса и покрытие учебные. Тарифы: skynet.ru, просмотр 28.11.2026.</p>
+</aside>
+<section>
+ <div id="chat"></div>
+ <div class="row" id="quick"></div><p><button id="simpler">Не понял, объясни проще</button> <button id="got">Понятно 👍</button></p>
+ <form class="row" id="f"><button type="button" id="mic">🎤</button><input type="text" id="text" placeholder="Напишите или скажите…" autocomplete="off"><button>Отправить</button></form>
+</section>
+<aside><b>База знаний: что понятно</b><div id="kb" class="m">Пока пусто</div><hr><b>Заявка</b><div id="order" class="m"><p>Появится после вашего согласия.</p></div><p><a href="/manager" target="_blank">Панель руководителя →</a><br><a href="/phone" target="_blank">Позвонить (эмуляция) →</a></p></aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);let sid,rec;
+function bubble(who,t){const d=document.createElement('div');d.className='b '+who;d.textContent=t;$('chat').append(d);$('chat').scrollTop=1e9}
+async function post(url,body){const r=await fetch(url,{method:'POST',body:JSON.stringify(body)});return r.json()}
+function kb(rows){if(!rows)return;$('kb').replaceChildren(...(rows.length?rows:[0]).map(x=>{const d=document.createElement('div');
+ d.textContent=x?`${x.group}: ${x.domain} · ✓${x.ok}${x.bad?' ✗'+x.bad:''}`:'Пока пусто';return d}))}
+function show(r){
+ if(r.error){bubble('agent',r.error);return}
+ kb(r.knowledge);bubble('client',r.heard);bubble('agent',r.reply);$('tag').textContent=r.group_label;
+ if(r.audio){const a=new Audio('data:audio/wav;base64,'+r.audio);a.onplay=()=>$('side').classList.add('talk');a.onended=()=>$('side').classList.remove('talk');a.play().catch(()=>{})}
+ const q={choose:['Первый','Второй'],router:['Порты на 100 мегабит','Гигабитный','Не знаю'],confirm:['Да','Без роутера','Нет'],check:['Да','Нет']}[r.state]||[];
+ $('quick').replaceChildren(...q.map(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>send({text:t});return b}));
+ $('chat').scrollTop=1e9;
+ if(r.order){const o=r.order,dl=document.createElement('dl');
+  for(const[k,v]of[['Номер',o.id],['Канал',o.channel],['Тип',o.type],['Адрес',o.address],['Тариф',o.tariff],['Цена',o.price],['Роутер',o.router],['Открытые вопросы',o.open_questions.join('; ')],['Условия проверены',o.checked]]){
+   if(!v)continue;const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;dl.append(a,b)}
+  $('order').replaceChildren(dl)}
+}
+const send=extra=>post('/api/message',{session:sid,group:$('group').value,speak:$('speak').checked,...extra}).then(show);
+$('f').onsubmit=e=>{e.preventDefault();const t=$('text').value.trim();if(t){$('text').value='';send({text:t})}};
+$('simpler').onclick=()=>send({text:'Не понял, объясни проще'});$('got').onclick=()=>send({text:'Понятно'});
+function wav(samples,rate){const v=new DataView(new ArrayBuffer(44+samples.length*2)),s=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ s(0,'RIFF');v.setUint32(4,36+samples.length*2,true);s(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);s(36,'data');v.setUint32(40,samples.length*2,true);
+ samples.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));return new Uint8Array(v.buffer)}
+$('mic').onclick=async()=>{
+ if(rec){rec.stop();return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{bubble('agent','Нет доступа к микрофону — напишите текстом.');return}
+ const chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=async()=>{$('mic').classList.remove('on');stream.getTracks().forEach(t=>t.stop());rec=null;
+  const ctx=new AudioContext(),buf=await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer());
+  const bytes=wav(buf.getChannelData(0),buf.sampleRate);let bin='';for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  ctx.close();send({audio:btoa(bin)})};
+ rec.start();$('mic').classList.add('on')};
+post('/api/start',{}).then(r=>{sid=r.session;bubble('agent',r.reply);kb(r.knowledge);if(!r.voice){$('mic').hidden=true}});
+</script></html>

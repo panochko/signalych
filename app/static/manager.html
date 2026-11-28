@@ -1,0 +1,23 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Панель руководителя</title>
+<style>body{margin:0;font:17px/1.45 Inter,system-ui,sans-serif;background:#f3f5fb;color:#16203a;padding:24px}
+h1{margin:0 0 16px}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+.c{background:#fff;border-radius:16px;padding:18px}h2{font-size:18px;margin:0 0 10px}table{width:100%;border-collapse:collapse}td{padding:5px 0;border-bottom:1px solid #eef0f7;vertical-align:top}
+td:last-child{text-align:right;font-weight:600}.bar{height:10px;background:#2f6bff;border-radius:9px}details{margin:6px 0}</style>
+<h1 style="color:#2e9e6b">Что понятно клиентам и где они уходят</h1><div class="g" id="g"></div>
+<script>
+const el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e};
+function card(title,rows){const c=el('div');c.className='c';c.append(el('h2',title));const t=el('table');
+ for(const[a,b]of rows){const r=el('tr');r.append(el('td',a),el('td',b));t.append(r)}if(!rows.length)c.append(el('p','Пока пусто'));c.append(t);return c}
+fetch('/api/summary').then(r=>r.json()).then(s=>{const g=document.getElementById('g');
+ g.append(card('Воронка',[['Разговоров',s.sessions],...Object.entries(s.funnel),['Нашли узкое место в роутере',s.bottlenecks]]),
+  card('Что не поняли (тема · группа)',s.confused),
+  card('Причины ухода',s.left.map(l=>[`«${l.quote}»`,l.reason])),
+  card('Заявки в очереди',s.orders.map(o=>[`${o.id} · ${o.address} · ${o.tariff||'проверка адреса'}`,o.router?'+ роутер':''])));
+ g.append(card('База знаний (подтверждено пересказом)',s.knowledge.map(k=>[`${k.group}: ${k.domain}`,`✓${k.ok}  ✗${k.bad}`])),
+  card('Новые образы — на проверку психологу',s.review.map(r=>[`«${r.phrase}»`,r.group])));
+ const d=el('div');d.className='c';d.append(el('h2','Разговоры (проверить вывод по репликам)'));
+ for(const[id,log]of Object.entries(s.dialogs)){const x=el('details');x.append(el('summary','Разговор '+id));
+  for(const[w,t]of log)x.append(el('p',(w=='client'?'Клиент: ':'Сигналыч: ')+t));d.append(x)}
+ g.append(d)});
+</script></html>
