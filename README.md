@@ -8,7 +8,7 @@
 Скорость объясняется сравнением: стартовое зависит от группы (подросток, взрослый, пенсионер) и слов клиента.
 Когда клиент пересказал смысл своими словами, сравнение записывается в базу знаний группы.
 
-Видео: [docs/demo.mp4](docs/demo.mp4) · Расчёт стоимости: [docs/cost.xlsx](docs/cost.xlsx)
+Презентация: [docs/signalych.pptx](docs/signalych.pptx) · Видео (ускорено в 1,15 раза): [docs/demo.mp4](docs/demo.mp4) · Расчёт стоимости: [docs/cost.xlsx](docs/cost.xlsx)
 
 ## Запуск
 
@@ -62,7 +62,6 @@ python -m app.server               # http://127.0.0.1:8000, панель: /manag
 python -m unittest                  # сценарии диалога
 python scripts/simulate.py          # 12 синтетических голосов → docs/simulation.json
 python scripts/phone_check.py       # телефонная полоса (нужен ffmpeg)
-python scripts/make_slides.py       # презентация (нужен python-pptx)
 python scripts/cost_model.py        # расчёт (нужен openpyxl)
 ```
 
