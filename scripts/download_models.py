@@ -1,6 +1,6 @@
-"""Скачивает модели речи (около 450 МБ) с GitHub Releases проекта sherpa-onnx.
+"""Downloads the speech models (about 450 MB) from the sherpa-onnx GitHub Releases.
 
-Загрузка докачивается: при обрыве соединения скрипт продолжит с того же места.
+Downloads are resumable: if the connection drops, the script continues from where it stopped.
 """
 import tarfile
 import time
@@ -16,30 +16,30 @@ ATTEMPTS = 30
 
 
 def download(url: str, dest: Path) -> None:
-    """Качает файл с докачкой (заголовок Range) и повторами при обрыве."""
+    """Downloads a file with resume (Range header) and retries on connection loss."""
     for attempt in range(1, ATTEMPTS + 1):
         have = dest.stat().st_size if dest.exists() else 0
         req = urllib.request.Request(url, headers={"Range": f"bytes={have}-"} if have else {})
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
-                if have and resp.status != 206:  # сервер не умеет докачку: начинаем сначала
+                if have and resp.status != 206:  # the server does not support resuming: start over
                     have = 0
                 total = have + int(resp.headers.get("Content-Length", 0))
                 with open(dest, "ab" if have else "wb") as out:
                     while chunk := resp.read(1 << 20):
                         out.write(chunk)
                         have += len(chunk)
-                        print(f"\r  {have >> 20} из {total >> 20} МБ", end="", flush=True)
+                        print(f"\r  {have >> 20} of {total >> 20} MB", end="", flush=True)
             print()
             if total and have < total:
-                raise OSError("файл получен не целиком")
+                raise OSError("file received incompletely")
             return
         except (urllib.error.URLError, OSError, TimeoutError) as err:
             if isinstance(err, urllib.error.HTTPError) and err.code == 416:
-                return  # файл уже скачан целиком
-            print(f"\n  обрыв ({err}); попытка {attempt} из {ATTEMPTS}, продолжаю...")
+                return  # the file is already fully downloaded
+            print(f"\n  connection lost ({err}); attempt {attempt} of {ATTEMPTS}, resuming...")
             time.sleep(min(2 * attempt, 15))
-    raise SystemExit("Не удалось скачать. Проверьте сеть или VPN и запустите скрипт ещё раз: он продолжит с места обрыва.")
+    raise SystemExit("Download failed. Check your network or VPN and run the script again: it will resume where it stopped.")
 
 
 MODELS.mkdir(exist_ok=True)
@@ -47,10 +47,10 @@ for item in FILES:
     name = item.split("/")[1]
     if (MODELS / name).exists():
         continue
-    print("Скачиваю", name)
+    print("Downloading", name)
     archive = MODELS / (name + ".tar.bz2")
     download(f"{BASE}/{item}.tar.bz2", archive)
     with tarfile.open(archive) as tar:
         tar.extractall(MODELS, filter="data")
     archive.unlink()
-print("Готово")
+print("Done")

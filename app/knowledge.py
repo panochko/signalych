@@ -1,9 +1,9 @@
-"""База знаний: какие сравнения понятны подросткам, взрослым и пенсионерам.
+"""Knowledge base: which comparisons teenagers, adults and pensioners understand.
 
-Возрастная группа — только стартовая гипотеза. Порядок выбора сравнения:
-1) то, о чём говорит сам человек; 2) что уже подтвердилось в его группе; 3) значение по умолчанию.
-Запись пополняется, только когда клиент пересказал смысл своими словами.
-В ответы попадают лишь проверенные тексты из этого файла, а не слова клиентов.
+The age group is only a starting hypothesis. Order of choosing a comparison:
+1) what the person talks about themselves; 2) what has already been confirmed in their group; 3) the default.
+The base grows only when the customer retold the meaning in their own words.
+Replies use only the vetted texts in this file, never the customers' own words.
 """
 import json
 import re
@@ -58,7 +58,7 @@ class Knowledge:
         return (ok + 1) / (ok + bad + 2)
 
     def choose(self, group, said=None, exclude=()):
-        """(сравнение, откуда оно взято)."""
+        """(comparison, where it came from)."""
         if said and said not in exclude:
             return said, "client"
         free = [d for d in DOMAINS if d not in exclude] or list(DOMAINS)
@@ -76,9 +76,9 @@ class Knowledge:
             self._save()
 
     def for_review(self, group, phrase):
-        """Незнакомый образ: в ответы не попадает, уходит психологу и редактору."""
+        """Unfamiliar image: never used in replies, goes to the psychologist and editor."""
         with self.lock:
-            self.data["review"].append({"group": GROUPS.get(group, "не указана"), "phrase": phrase[:200]})
+            self.data["review"].append({"group": GROUPS.get(group, "not specified"), "phrase": phrase[:200]})
             self._save()
 
     def table(self):

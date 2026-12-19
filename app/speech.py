@@ -1,4 +1,4 @@
-"""Локальная речь без внешних API: GigaAM-v3 (распознавание) и Piper (синтез) через sherpa-onnx."""
+"""Local speech without external APIs: GigaAM-v3 (recognition) and Piper (synthesis) via sherpa-onnx."""
 import io
 import re
 import threading

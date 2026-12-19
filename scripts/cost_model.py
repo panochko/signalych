@@ -1,4 +1,4 @@
-"""Строит docs/cost.xlsx: стоимость внедрения с формулами. Жёлтые ячейки можно менять."""
+"""Builds docs/cost.xlsx: the cost of deployment, with formulas. Yellow cells can be edited."""
 from pathlib import Path
 
 from openpyxl import Workbook

@@ -1,7 +1,7 @@
-"""12 учебных клиентов с синтетическими голосами проходят весь путь через распознавание речи.
+"""12 demo customers with synthetic voices go through the whole flow via speech recognition.
 
-Возраст персон имитируется тоном и темпом синтезированной речи — это НЕ записи людей.
-Результат: docs/simulation.json и docs/audio/*.wav
+Persona age is imitated by the pitch and tempo of synthesised speech; these are NOT recordings of people.
+Output: docs/simulation.json and docs/audio/*.wav
 """
 import json
 import re
@@ -18,7 +18,7 @@ from app import nlu, speech  # noqa: E402
 from app.agent import Session  # noqa: E402
 from app.knowledge import Knowledge  # noqa: E402
 
-# имя, группа, голос, сдвиг тона, темп, канал, ожидаемый исход, реплики. Первые 6 — из видео (два раунда).
+# name, group, voice, pitch shift, tempo, channel, expected outcome, lines. The first 6 are from the video (two rounds).
 P = [
  ("Нина Петровна, 72", "senior", "irina", .92, .86, "phone", "connect", ["Здравствуйте. Я на пенсии, летом живу на даче. Лесная, дом восемь.", "Живу одна, смотрю сериалы и новости.", "Значит, напора хватит, и кино не будет зависать.", "Давайте первый вариант.", "Роутер купила в две тысячи пятнадцатом году.", "Да, оформляйте."]),
  ("Артём, 15", "teen", "denis", 1.12, 1.08, "chat", "draft", ["Мне пятнадцать лет. Морская, дом двенадцать.", "Нас трое, играю в игры.", "Значит, всё скачается быстрее и не будет лагать.", "Давайте первый вариант.", "У меня гигабитный роутер.", "Да, оформляйте."]),
@@ -65,7 +65,7 @@ def main():
         s, turns = Session(knowledge, channel), []
         for i, line in enumerate(lines):
             clip = out / f"{n:02d}_{i}_client.wav"
-            if not clip.exists():  # готовые записи переиспользуются, чтобы прогон повторялся
+            if not clip.exists():  # existing recordings are reused so that a run is repeatable
                 samples, rate = speech.synthesize(line, voice, speed=tempo / tone)
                 clip.write_bytes(speech.wav_bytes(pitch(samples, tone), rate))
             wav = clip.read_bytes()
@@ -95,7 +95,7 @@ def main():
             got = "connect+router" if s.order["router"] else "connect"
         result.append({"name": name, "group": group, "voice": voice, "channel": channel, "expected": expected,
                        "got": got, "group_ok": s.group in (group, None), "order": s.order, "turns": turns})
-        print(f"{n:2} {name:22} {str(s.group):7} ожидали {expected:15} получили {got}")
+        print(f"{n:2} {name:22} {str(s.group):7} expected {expected:15} got {got}")
     metrics = {"personas": len(P), "success": sum(r["expected"] == r["got"] for r in result),
                "turns": sum(len(r["turns"]) for r in result),
                "group_ok": sum(r["group_ok"] for r in result), "knowledge": knowledge.table(), "wer": errors / total,

@@ -1,4 +1,4 @@
-"""HTTP-сервер прототипа. Запуск: python -m app.server"""
+"""Prototype HTTP server. Run: python -m app.server"""
 import base64
 import json
 import os
@@ -40,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         size = int(self.headers.get("Content-Length") or 0)
         if size > MAX_BODY:
-            return self._send({"error": "слишком большой запрос"}, code=413)
+            return self._send({"error": "request too large"}, code=413)
         try:
             req = json.loads(self.rfile.read(size) or b"{}")
             if self.path == "/api/start":
@@ -57,7 +57,7 @@ class Handler(BaseHTTPRequestHandler):
             text = req.get("text", "").strip()
             if req.get("audio"):
                 if not speech.available():
-                    return self._send({"error": "модели речи не скачаны"}, code=503)
+                    return self._send({"error": "speech models are not downloaded"}, code=503)
                 text = speech.transcribe(base64.b64decode(req["audio"]))
             if not text:
                 return self._send({"error": "не расслышал, повторите"}, code=422)
@@ -69,12 +69,12 @@ class Handler(BaseHTTPRequestHandler):
                 out["audio"] = base64.b64encode(speech.wav_bytes(*speech.synthesize(reply))).decode()
             self._send(out)
         except (KeyError, ValueError, RuntimeError) as e:
-            self._send({"error": f"ошибка запроса: {e}"}, code=400)
+            self._send({"error": f"request error: {e}"}, code=400)
 
 
 def main():
     port = int(os.environ.get("PORT", 8000))
-    print(f"http://127.0.0.1:{port}  (панель руководителя: /manager)")
+    print(f"http://127.0.0.1:{port}  (manager panel: /manager)")
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
 
 

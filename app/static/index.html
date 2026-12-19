@@ -1,5 +1,5 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Сигналыч</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signalych</title>
 <style>
 :root{--bg:#0e1630;--card:#fff;--ink:#16203a;--a:#2f6bff;--g:#2e9e6b;--m:#6b7596}
 *{box-sizing:border-box}body{margin:0;font:18px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
@@ -18,8 +18,8 @@ svg{display:block;margin:8px auto}.talk .mouth{animation:t .3s infinite alternat
 </style>
 <main>
 <aside id="side">
- <h1>Сигналыч</h1><small>маскот, который говорит на вашем языке</small>
- <svg width="190" height="200" viewBox="0 0 190 200" aria-label="Маскот Сигналыч">
+ <h1>Signalych</h1><small>the mascot that speaks your language</small>
+ <svg width="190" height="200" viewBox="0 0 190 200" aria-label="Mascot Signalych">
   <path d="M95 62V30" stroke="#16203a" stroke-width="6"/><circle cx="95" cy="26" r="9" fill="#27c28a"/>
   <path d="M70 26q-8-14 4-22M120 26q8-14-4-22" fill="none" stroke="#27c28a" stroke-width="5" stroke-linecap="round"/>
   <rect x="30" y="60" width="130" height="110" rx="44" fill="#2f6bff"/>
@@ -28,25 +28,25 @@ svg{display:block;margin:8px auto}.talk .mouth{animation:t .3s infinite alternat
   <ellipse class="mouth" cx="95" cy="141" rx="18" ry="4" fill="#fff"/>
   <path d="M65 170v18M125 170v18" stroke="#16203a" stroke-width="9" stroke-linecap="round"/>
  </svg>
- <p>Собеседник: <span class="tag" id="tag">пока не знаю</span></p>
- <select id="group" aria-label="Возрастная группа"><option value="">Группа: из разговора</option>
+ <p>Interlocutor: <span class="tag" id="tag">пока не знаю</span></p>
+ <select id="group" aria-label="Age group"><option value="">Group: from the conversation</option>
   <option value="teen">подросток</option><option value="adult">взрослый</option><option value="senior">пенсионер</option></select>
- <p><label><input type="checkbox" id="speak" checked> отвечать голосом</label></p>
- <p class="m">Адреса и покрытие учебные. Тарифы: skynet.ru, просмотр 28.11.2026.</p>
+ <p><label><input type="checkbox" id="speak" checked> reply with voice</label></p>
+ <p class="m">Addresses and coverage are demo data. Tariffs: skynet.ru, viewed 28.11.2026.</p>
 </aside>
 <section>
  <div id="chat"></div>
  <div class="row" id="quick"></div><p><button id="simpler">Не понял, объясни проще</button> <button id="got">Понятно 👍</button></p>
- <form class="row" id="f"><button type="button" id="mic">🎤</button><input type="text" id="text" placeholder="Напишите или скажите…" autocomplete="off"><button>Отправить</button></form>
+ <form class="row" id="f"><button type="button" id="mic">🎤</button><input type="text" id="text" placeholder="Type or speak…" autocomplete="off"><button>Send</button></form>
 </section>
-<aside><b>База знаний: что понятно</b><div id="kb" class="m">Пока пусто</div><hr><b>Заявка</b><div id="order" class="m"><p>Появится после вашего согласия.</p></div><p><a href="/manager" target="_blank">Панель руководителя →</a><br><a href="/phone" target="_blank">Позвонить (эмуляция) →</a></p></aside>
+<aside><b>Knowledge base: what is understood</b><div id="kb" class="m">Empty so far</div><hr><b>Order</b><div id="order" class="m"><p>Appears after you agree.</p></div><p><a href="/manager" target="_blank">Manager panel →</a><br><a href="/phone" target="_blank">Call (emulation) →</a></p></aside>
 </main>
 <script>
 const $=id=>document.getElementById(id);let sid,rec;
 function bubble(who,t){const d=document.createElement('div');d.className='b '+who;d.textContent=t;$('chat').append(d);$('chat').scrollTop=1e9}
 async function post(url,body){const r=await fetch(url,{method:'POST',body:JSON.stringify(body)});return r.json()}
 function kb(rows){if(!rows)return;$('kb').replaceChildren(...(rows.length?rows:[0]).map(x=>{const d=document.createElement('div');
- d.textContent=x?`${x.group}: ${x.domain} · ✓${x.ok}${x.bad?' ✗'+x.bad:''}`:'Пока пусто';return d}))}
+ d.textContent=x?`${x.group}: ${x.domain} · ✓${x.ok}${x.bad?' ✗'+x.bad:''}`:'Empty so far';return d}))}
 function show(r){
  if(r.error){bubble('agent',r.error);return}
  kb(r.knowledge);bubble('client',r.heard);bubble('agent',r.reply);$('tag').textContent=r.group_label;
@@ -55,7 +55,7 @@ function show(r){
  $('quick').replaceChildren(...q.map(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>send({text:t});return b}));
  $('chat').scrollTop=1e9;
  if(r.order){const o=r.order,dl=document.createElement('dl');
-  for(const[k,v]of[['Номер',o.id],['Канал',o.channel],['Тип',o.type],['Адрес',o.address],['Тариф',o.tariff],['Цена',o.price],['Роутер',o.router],['Открытые вопросы',o.open_questions.join('; ')],['Условия проверены',o.checked]]){
+  for(const[k,v]of[['Number',o.id],['Channel',o.channel],['Type',o.type],['Address',o.address],['Tariff',o.tariff],['Price',o.price],['Router',o.router],['Open questions',o.open_questions.join('; ')],['Terms checked',o.checked]]){
    if(!v)continue;const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;dl.append(a,b)}
   $('order').replaceChildren(dl)}
 }
@@ -68,7 +68,7 @@ function wav(samples,rate){const v=new DataView(new ArrayBuffer(44+samples.lengt
  samples.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true));return new Uint8Array(v.buffer)}
 $('mic').onclick=async()=>{
  if(rec){rec.stop();return}
- let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{bubble('agent','Нет доступа к микрофону — напишите текстом.');return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch{bubble('agent','No microphone access: please type instead.');return}
  const chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);
  rec.onstop=async()=>{$('mic').classList.remove('on');stream.getTracks().forEach(t=>t.stop());rec=null;
   const ctx=new AudioContext(),buf=await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer());

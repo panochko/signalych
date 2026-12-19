@@ -1,6 +1,6 @@
-"""Главный агент: один диалог для чата с маскотом и для телефонного звонка.
+"""Main agent: one dialogue for both the mascot chat and the phone call.
 
-Адрес → задачи → тариф и объяснение → проверка понимания → роутер → итог → заявка.
+Address → tasks → tariff and explanation → comprehension check → router → summary → order.
 """
 import itertools
 import json
@@ -19,13 +19,13 @@ ASK_FAMILIAR = "Давайте по-другому. Что вам ближе: к
 
 
 def estimate_need(people, uses):
-    """Ориентировочная потребность, Мбит/с. Эвристика прототипа, настраивается в пилоте."""
+    """Rough bandwidth need in Mbit/s. A prototype heuristic, to be tuned in the pilot."""
     per = 5 + (25 if "video" in uses else 0) + (10 if "calls" in uses else 0)
     return people * per + (150 if "games" in uses else 0)
 
 
 def recommend(address, need, budget=None):
-    """До двух вариантов только из доступных по адресу. Сначала хватающие по скорости, затем дешёвые."""
+    """Up to two options, only from those available at the address. Fast enough first, then cheapest."""
     avail = [TARIFFS[i] for i in HOUSES[address]]
     if budget:
         avail = [t for t in avail if t["price"] <= budget]
@@ -60,7 +60,7 @@ class Session:
     def _event(self, kind, **kw):
         self.events.append({"kind": kind, "state": self.state, "group": self.group, **kw})
 
-    # --- объяснения и проверка понимания
+    # --- explanations and comprehension check
     def _explain(self, said=None):
         self.domain, self.source = self.kb.choose(self.group, said or self.interest, exclude=self.tried)
         self.tried.append(self.domain)
@@ -104,7 +104,7 @@ class Session:
                 known = f" Запомнил: «{DOMAINS[self.domain]['name']}» — понятно, {GROUPS[self.group]}." if self.group else ""
                 return f"Всё верно!{known} {self._question()}"
             if nlu.understood(text) and len(nlu.norm(text).split()) <= 2:
-                self.awaiting_check = False  # «понятно» без пересказа в базу не записываем
+                self.awaiting_check = False  # a bare «понятно» ("got it") without a retelling is not recorded in the knowledge base
                 return "Хорошо. " + self._question()
             self.awaiting_check = False
 
@@ -183,7 +183,7 @@ class Session:
             return self._offer()
         asked_group = any("на пенсии?" in line for who, line in self.log if who == "agent")
         if self.slots["people"] and self.slots["uses"] and asked_group:
-            return self._offer()  # не хочет называть группу — не настаиваем
+            return self._offer()  # the customer does not want to name a group: do not insist
         return self._question()
 
     def _offer(self):

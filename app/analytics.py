@@ -1,4 +1,4 @@
-"""Сводка для руководителя и психолога: где не понимают, где уходят, что узнал агент."""
+"""Summary for the manager and the psychologist: where customers get confused, where they leave, what the agent learned."""
 from collections import Counter
 
 from .knowledge import GROUPS
@@ -9,9 +9,9 @@ def summary(sessions, knowledge):
     reached = lambda kind: len({sid for sid, e in ev if e["kind"] == kind})
     return {
         "sessions": sum(1 for s in sessions.values() if s.log),
-        "funnel": {"Получили подбор": reached("offer"), "Оставили заявку или черновик": reached("order"), "Ушли": reached("left")},
+        "funnel": {"Received an offer": reached("offer"), "Left an order or draft": reached("order"), "Left": reached("left")},
         "bottlenecks": reached("bottleneck"),
-        "confused": Counter(f"{e['domain']} · {GROUPS.get(e['group'], 'группа не указана')}"
+        "confused": Counter(f"{e['domain']} · {GROUPS.get(e['group'], 'group not specified')}"
                             for _, e in ev if e["kind"] == "confused").most_common(),
         "left": [{"session": sid, "reason": e["reason"], "step": e["state"], "quote": e["quote"]}
                  for sid, e in ev if e["kind"] == "left"],

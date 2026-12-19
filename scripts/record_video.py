@@ -1,6 +1,6 @@
-"""Видеодемонстрация: настоящий интерфейс и сервер, на вход — записи синтетических голосов.
+"""Video demo: the real interface and server, fed with recordings of synthetic voices.
 
-Нужны playwright, ffmpeg и запущенный сервер (python -m app.server). Сначала scripts/simulate.py.
+Needs playwright, ffmpeg and a running server (python -m app.server). Run scripts/simulate.py first.
 """
 import base64
 import re
@@ -57,8 +57,8 @@ def say(page, text):
 
 
 def dialog(page, persona, caption, plan, phone=False):
-    """plan: по одному элементу на реплику клиента. None — реплика проходит без показа;
-    функция — реплика показана, а вслух читается выбранная часть ответа."""
+    """plan: one item per customer line. None: the line passes without being shown;
+    a function: the line is shown and the selected part of the reply is read aloud."""
     bubbles = "#cap div" if phone else ".b"
     page.goto(URL + ("/phone" if phone else "/"))
     page.wait_for_selector(bubbles)
@@ -128,4 +128,4 @@ listing.write_text("".join(f"file '{x}'\n" for x in parts))
 out = ROOT / "docs" / "demo.mp4"
 subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(listing),
                 "-c", "copy", "-movflags", "+faststart", str(out)], check=True)
-print(out, f"{out.stat().st_size / 1e6:.1f} МБ")
+print(out, f"{out.stat().st_size / 1e6:.1f} MB")

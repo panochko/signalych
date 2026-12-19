@@ -1,4 +1,4 @@
-"""Разбор свободной речи посетителя правилами (работает и для текста из ASR)."""
+"""Rule-based parsing of the visitor's free-form speech (works for ASR text too)."""
 import difflib
 import re
 
@@ -15,12 +15,12 @@ STREETS = {"лесн": "лесная", "садов": "садовая", "парк
 def norm(text):
     t = text.lower().replace("ё", "е")
     t = re.sub(r"[^\w\s-]", " ", t)
-    t = re.sub(r"\bнастро[ейи]\b", "нас 3", t)  # частая склейка в распознавании «нас трое»
+    t = re.sub(r"\bнастро[ейи]\b", "нас 3", t)  # a common ASR merge of «нас трое» ("there are three of us")
     return " ".join(str(NUM.get(w, w)) for w in t.split())
 
 
 def address(text):
-    """(улица, номер) или None. Неизвестные улицы тоже распознаём — по слову «улица»."""
+    """(street, number) or None. Unknown streets are recognised too, via the word «улица» ("street")."""
     t = norm(text)
     street = next((full for stem, full in STREETS.items() if re.search(rf"\b{stem}\w*", t)), None)
     if not street:
@@ -37,7 +37,7 @@ def address(text):
 
 
 def similar_street(text):
-    """Похожая известная улица, если распознавание ошиблось в букве. Требует подтверждения клиента."""
+    """A similar known street, if recognition got a letter wrong. Needs the customer's confirmation."""
     t = norm(text)
     house = re.search(r"\b\d+\b", t)
     if not house or address(text):
@@ -73,7 +73,7 @@ def needs(text):
 
 
 def router(text):
-    """'slow' — порты 100 Мбит/с, 'fast' — гигабит, 'unknown' — не знает, None — не о роутере."""
+    """'slow' = 100 Mbit/s ports, 'fast' = gigabit, 'unknown' = does not know, None = not about a router."""
     t = norm(text).replace("-", " ")
     if re.search(r"(?:wr|вр|дабл ю эр)\s*84[01]|тл вр 84|по[рв]т\w* (?:по |на |до )?(?:100|сто)\b|100 мегабит\w* порт|\b100 мбит", t):
         return "slow"
@@ -112,7 +112,7 @@ def wants_human(t):
 
 
 def age_group(text):
-    """teen / adult / senior по тому, что человек сам о себе сказал. Голос не анализируется."""
+    """teen / adult / senior from what the person said about themselves. The voice is not analysed."""
     t = norm(text)
     m = re.search(r"\b(?:мне|нам)(?: уже| по| обоим по)? (\d0 \d|\d{2})\b(?! (?:мегабит|мбит|рубл))", t)
     if m:
@@ -132,7 +132,7 @@ def after_promo(text):
 
 
 def own_words(text):
-    """Пересказал ли человек смысл «быстрее / больше сразу», а не просто сказал «понятно»."""
+    """Whether the person retold the meaning ("faster / more at once") rather than just saying «понятно» ("got it")."""
     return bool(re.search(r"быстр|одновремен|сразу|вместе|всем хват|не (?:будет |будут |буду |придется )?(?:меша|вис|тормоз|жда|лага|стоя)"
                           r"|(?:больше|хватит) \w+|напор|без (?:зависан|лаг|тормоз)", norm(text)))
 

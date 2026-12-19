@@ -1,6 +1,6 @@
-"""Насколько хуже распознаётся речь в телефонной полосе (8 кГц, 300–3400 Гц). Нужен ffmpeg.
+"""How much worse speech is recognised in the telephone band (8 kHz, 300–3400 Hz). Needs ffmpeg.
 
-Сравниваются одни и те же записи звонящих персон до и после сужения полосы.
+The same recordings of the calling personas are compared before and after narrowing the band.
 """
 import json
 import subprocess

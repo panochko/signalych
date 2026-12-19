@@ -1,90 +1,98 @@
-# Сигналыч — маскот и голосовой агент SkyNet
+# Signalych: SkyNet's mascot and voice agent
 
-Команда **epo{tech}**, хакатон SkyNet Signal. Объединены задачи 02 «Подбор домашнего интернета и оформление заявки»
-и 05 «Маскот для подбора тарифа и проверки роутера».
+Team **epo{tech}**, SkyNet Signal hackathon. Combines task 02 "Choosing home internet and placing an order"
+and task 05 "Mascot for choosing a tariff and checking the router".
 
-Клиент пишет маскоту или звонит (звонок — эмуляция в браузере). Агент проверяет адрес, предлагает 1–2 доступных
-тарифа с ценой и условиями, проверяет роутер, повторяет итог и после согласия оформляет учебную заявку.
-Скорость объясняется сравнением: стартовое зависит от группы (подросток, взрослый, пенсионер) и слов клиента.
-Когда клиент пересказал смысл своими словами, сравнение записывается в базу знаний группы.
+The customer writes to the mascot or calls (the call is emulated in the browser). The agent checks the address, offers 1–2 available
+tariffs with price and conditions, checks the router, repeats the summary and, after the customer agrees, places a demo order.
+Speed is explained through a comparison: the starting one depends on the group (teenager, adult, pensioner) and on the customer's words.
+When the customer retells the meaning in their own words, the comparison is recorded in that group's knowledge base.
 
-Презентация: [docs/signalych.pptx](docs/signalych.pptx) · Видео (ускорено в 1,15 раза): [docs/demo.mp4](docs/demo.mp4) · Расчёт стоимости: [docs/cost.xlsx](docs/cost.xlsx)
+Presentation: [docs/signalych.pptx](docs/signalych.pptx) · Video (sped up 1.15x): [docs/demo.mp4](docs/demo.mp4) · Cost estimate: [docs/cost.xlsx](docs/cost.xlsx)
 
-## Запуск
+## Language
 
-Нужны Python 3.10.12+ (или 3.11.4+, 3.12+) и около 1 ГБ диска.
+This is a Russian-language product. The agent understands and speaks Russian, so the demo dialogue (customer lines, agent replies,
+the tariff catalog, addresses, knowledge-base comparisons, tests and `docs/simulation.json`) is in Russian. Examples below are
+quoted in Russian on purpose, with English glosses where useful. The documentation, code comments and UI chrome are in English.
+
+## Running
+
+Requires Python 3.10.12+ (or 3.11.4+, 3.12+) and about 1 GB of disk.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python scripts/download_models.py  # модели речи; без них работает только текст
-python -m app.server               # http://127.0.0.1:8000, панель: /manager
+python scripts/download_models.py  # speech models; without them only text works
+python -m app.server               # http://127.0.0.1:8000, panel: /manager
 ```
 
-## Повторить сценарии из видео (можно текстом)
+## Replay the scenarios from the video (text works too)
 
-1. Чат `/`: «Мне 15 лет. Морская, дом 12» → «Нас трое, играю в игры» → «Значит, всё скачается быстрее и не будет лагать».
-2. Новый разговор: «Мне 34 года. Морская, дом 12» → «Мы с мужем работаем из дома, у нас созвоны» → «А когда акция закончится, сколько мы будем платить?» → «Давайте первый» → «Роутер с портами на 100 мегабит» → «Да».
-3. Звонок `/phone` (микрофон): «Я на пенсии. Парковая, дом пять» → «Живу одна, смотрю фильмы» → «Не понимаю, объясните проще» → «Я целый день на кухне» → «Значит, всё будет готовиться сразу».
-4. Панель `/manager`: база знаний, очередь новых образов, причины ухода.
+All customer lines are in Russian (glosses in parentheses).
 
-Другие случаи: «Садовая, 18, корпус 2» (запрос на проверку), «позовите оператора».
-Выбор сравнения зависит от накопленной базы (`runtime/knowledge.json`; удалите, чтобы начать заново).
+1. Chat `/`: «Мне 15 лет. Морская, дом 12» (I'm 15. Morskaya, house 12) → «Нас трое, играю в игры» (there are three of us, I play games) → «Значит, всё скачается быстрее и не будет лагать» (so everything will download faster and won't lag).
+2. New conversation: «Мне 34 года. Морская, дом 12» (I'm 34) → «Мы с мужем работаем из дома, у нас созвоны» (my husband and I work from home, we have calls) → «А когда акция закончится, сколько мы будем платить?» (and when the promo ends, how much will we pay?) → «Давайте первый» (let's take the first) → «Роутер с портами на 100 мегабит» (a router with 100-megabit ports) → «Да» (yes).
+3. Call `/phone` (microphone): «Я на пенсии. Парковая, дом пять» (I'm retired. Parkovaya, house five) → «Живу одна, смотрю фильмы» (I live alone, I watch films) → «Не понимаю, объясните проще» (I don't understand, explain more simply) → «Я целый день на кухне» (I'm in the kitchen all day) → «Значит, всё будет готовиться сразу» (so everything will cook at once).
+4. Panel `/manager`: knowledge base, queue of new images, reasons for leaving.
 
-## Устройство
+Other cases: «Садовая, 18, корпус 2» (Sadovaya, 18, building 2; triggers an address check request), «позовите оператора» (call an operator).
+The choice of comparison depends on the accumulated knowledge base (`runtime/knowledge.json`; delete it to start over).
 
-| Часть | Файл | Как работает |
+## How it works
+
+| Part | File | How it works |
 |---|---|---|
-| Распознавание и синтез | `app/speech.py` | GigaAM-v3 и Piper через sherpa-onnx, локально |
-| Разбор фразы | `app/nlu.py` | правила: адрес, задачи, роутер, согласие, группа по словам, пересказ |
-| База знаний | `app/knowledge.py` | проверенные сравнения; порядок: слова клиента → подтверждённое в группе → по умолчанию |
-| Диалог и заявка | `app/agent.py` | один агент для чата и звонка; тариф только из доступных по адресу |
-| Аналитика | `app/analytics.py` | воронка, непонятое, причины ухода, новые образы на проверку |
+| Recognition and synthesis | `app/speech.py` | GigaAM-v3 and Piper via sherpa-onnx, locally |
+| Utterance parsing | `app/nlu.py` | rules: address, tasks, router, consent, group by wording, retelling |
+| Knowledge base | `app/knowledge.py` | vetted comparisons; order: customer's words → confirmed in the group → default |
+| Dialogue and order | `app/agent.py` | one agent for chat and call; only tariffs available at the address |
+| Analytics | `app/analytics.py` | funnel, what was not understood, reasons for leaving, new images for review |
 
-Большая языковая модель не используется, и модели под группы не дообучаются: «обучение» — это счётчики
-понятых и непонятых сравнений по группам. Пересказ проверяется по ключевым словам, это грубая проверка.
+No large language model is used and no models are fine-tuned per group: "learning" is just counters
+of understood and not-understood comparisons per group. The retelling is checked by keywords, which is a rough check.
 
-## Основания в исследованиях
+## Research background
 
 - Talevski et al. (2020), teach-back, PLoS ONE: https://journals.plos.org/plosone/article/file?id=10.1371%2Fjournal.pone.0231350&type=printable
 - Tetzlaff et al. (2025), expertise reversal, Learning and Instruction: https://www.pedocs.de/frontdoor.php?la=en&source_opus=34113&nr=1&anker=start&zeitschriftentitel=Learning+and+instruction&zeitschriftenjahr=2025&zeitschriftenband=98
-- Gentner, Loewenstein (2002), аналогии: https://groups.psych.northwestern.edu/gentner/papers/GentnerLoewenstein02a.pdf
+- Gentner, Loewenstein (2002), analogies: https://groups.psych.northwestern.edu/gentner/papers/GentnerLoewenstein02a.pdf
 - Shaw, Gordon (2021), elderspeak, Innovation in Aging: https://academic.oup.com/innovateage/article/5/3/igab023/6314228
-- Pashler et al. (2008), «стили обучения»: https://pubmed.ncbi.nlm.nih.gov/26162104/
-- Опрос «Новофон» (2025, 18–55 лет, **пенсионеры не охвачены**): https://www.cnews.ru/news/line/2025-10-15_novofon_raskryto_otnoshenie
+- Pashler et al. (2008), "learning styles": https://pubmed.ncbi.nlm.nih.gov/26162104/
+- Novofon survey (2025, ages 18–55, **pensioners not covered**): https://www.cnews.ru/news/line/2025-10-15_novofon_raskryto_otnoshenie
 
-Это основания для гипотезы из медицины и обучения, а не доказательство, что она работает в продажах интернета.
+These support the hypothesis from medicine and education; they are not proof that it works in selling internet access.
 
-## Проверка
+## Checks
 
 ```bash
-python -m unittest                  # сценарии диалога
-python scripts/simulate.py          # 12 синтетических голосов → docs/simulation.json
-python scripts/phone_check.py       # телефонная полоса (нужен ffmpeg)
-python scripts/cost_model.py        # расчёт (нужен openpyxl)
+python -m unittest                  # dialogue scenarios
+python scripts/simulate.py          # 12 synthetic voices → docs/simulation.json
+python scripts/phone_check.py       # telephone band (needs ffmpeg)
+python scripts/cost_model.py        # cost estimate (needs openpyxl)
 ```
 
-Для записи видео — `playwright`, Chromium, `ffmpeg`, запущенный сервер и пустая `runtime/`.
+Recording the video needs `playwright`, Chromium, `ffmpeg`, a running server and an empty `runtime/`.
 
-Результаты на 29.11.2026: 12 из 12 голосовых сценариев, ошибка по словам 9%; на 18 репликах звонящих 10% в обычном
-звуке и 11% в телефонной полосе. Это **не независимая оценка**: фразы придуманы авторами, голоса синтетические,
-сценарии использовались при отладке.
+Results as of 29.11.2026: 12 of 12 voice scenarios, word error rate 9%; on 18 caller lines, 10% in normal
+audio and 11% in the telephone band. This is **not an independent evaluation**: the phrases were invented by the authors, the voices are synthetic,
+and the scenarios were used during debugging.
 
-## Данные и ограничения
+## Data and limitations
 
-- Тарифы и роутер: открытый сайт SkyNet, просмотр 28.11.2026, ссылки в `data/catalog.json`. Часть акций открыта для подключения до 30.11.2026, каталог — снимок и сам не обновляется.
-- Цены T-тарифов на разных страницах сайта различаются; взяты из `/internet/tarify/`.
-- Адреса и покрытие в `data/addresses.json` — **учебные**.
-- Возраст персон имитирован тоном и темпом; это не записи людей. Агент не определяет возраст по голосу.
-- Оценка потребности в Мбит/с — эвристика. Персональные данные в пилоте требуют согласия и защиты.
-- Звонок эмулируется в браузере, телефония не подключена.
-- Заявки и диалоги хранятся в памяти процесса. Панель без авторизации; сервер слушает только `127.0.0.1`.
+- Tariffs and router: the public SkyNet website, viewed 28.11.2026, links in `data/catalog.json`. Some promotions are open for connection until 30.11.2026; the catalog is a snapshot and does not update itself.
+- Prices of the T-tariffs differ between pages of the site; taken from `/internet/tarify/`.
+- Addresses and coverage in `data/addresses.json` are **demo data**.
+- Persona age is imitated by pitch and tempo; these are not recordings of people. The agent does not determine age from voice.
+- The Mbit/s need estimate is a heuristic. Personal data in a pilot requires consent and protection.
+- The call is emulated in the browser; telephony is not connected.
+- Orders and dialogues are kept in process memory. The panel has no authentication; the server listens on `127.0.0.1` only.
 
-## Лицензии сторонних моделей
+## Third-party model licenses
 
-GigaAM — MIT. Голоса Piper: `denis`, `dmitri` — набор данных CC0; `ruslan` — CC BY-NC-SA 4.0 (некоммерческая);
-у `irina` лицензия набора не указана. Маскот в продукте говорит голосом `denis`; `ruslan` и `irina`
-используются только для учебных посетителей. Модели в репозиторий не входят.
+GigaAM is MIT. Piper voices: `denis`, `dmitri` use a CC0 dataset; `ruslan` is CC BY-NC-SA 4.0 (non-commercial);
+the dataset license of `irina` is not stated. In the product the mascot speaks with the `denis` voice; `ruslan` and `irina`
+are used only for demo visitors. The models are not included in the repository.
 
-В репозитории GigaAM 27.11.2026 появилась v4 с потоковым распознаванием — кандидат для пилота, здесь не проверялась.
+On 27.11.2026 the GigaAM repository got v4 with streaming recognition. It is a candidate for the pilot and was not tested here.
